@@ -6,6 +6,14 @@ profile = {
     "name": "Ashley",
     "full_name": "Ashley Deng",
     "tagline": "Business & Computer Science | Product, Data & Software",
+    # Phrases that cycle in the hero summary: "I'm passionate about ..."
+    "interests": [
+        "turning messy data into clear decisions.",
+        "building products people genuinely want to use.",
+        "finding the story behind the numbers.",
+        "taking ideas from problem to product.",
+        "designing dashboards that drive action.",
+    ],
     "intro": "Business Administration student at Ivey with a Computer Science foundation from Western, working where technology meets business.",
     "photo": "default/logo.jpeg",
     "resume": "",
@@ -19,7 +27,7 @@ contact = {
 
 about_me = [
     {
-        "about": "I'm a Business Administration student at Ivey Business School with a Computer Science foundation from Western University. I work where technology meets business: turning data into decisions, shaping product strategy, and building software that solves real problems.",
+        "about": "Ivey business student with a computer science foundation, building where product meets data.",
         "images": ["default/logo.jpeg"]
     }
 ]
@@ -36,6 +44,19 @@ work_experience = [
             "Defined and validated KPI criteria for a Benefits Realization dashboard tracking internal efficiency and resourcing across a $100M operations budget, informing executive decisions.",
             "Consolidated requirements from 30 ministries into an executive-facing report for the Secretary of the Cabinet and Deputy Minister, strengthening the Protect Ontario initiative, which serves 4 million citizens.",
             "Identified a manual reporting bottleneck and automated refresh cycles across 3 dashboards, saving 12 hours of maintenance per week.",
+        ]
+    },
+    {
+        "role": "Production Engineering Fellow",
+        "company": "MLH Fellowship",
+        "location": "Remote",
+        "dates": "Summer 2026",
+        "description": "Built and operated this portfolio site end to end, applying production engineering practices across development, deployment, and monitoring.",
+        "highlights": [
+            "Developed a Flask web app with Jinja templates and a REST API backed by MySQL (MariaDB) through the Peewee ORM, with unit tests for every endpoint.",
+            "Containerized the app, database, and Nginx reverse proxy with Docker Compose, serving the site over HTTPS with Let's Encrypt and rate limiting on the API.",
+            "Automated testing and deployment with GitHub Actions CI/CD to a Linux VPS over SSH, with health checks and Discord deployment alerts.",
+            "Migrated the site to Cloudflare Pages with a serverless API and a D1 database to host it at no cost.",
         ]
     },
     {

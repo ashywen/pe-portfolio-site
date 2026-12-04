@@ -379,9 +379,78 @@ h1, h2, h3, h4 {
 }
 
 .hero-intro {
-    margin: 0 auto 26px;
+    margin: 0 auto 22px;
     max-width: 580px;
     color: var(--hero-text);
+}
+
+/* Interactive summary block */
+.summary-card {
+    margin: 0 auto 28px;
+    max-width: 560px;
+    padding: 16px 22px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--hero-btn-bg);
+    backdrop-filter: blur(4px);
+}
+
+.summary-label {
+    margin: 0 0 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+}
+
+.summary-line {
+    margin: 0;
+    min-height: 3.2em;
+    font-size: clamp(1rem, 2.2vw, 1.15rem);
+    font-weight: 500;
+    color: var(--text-strong);
+}
+
+.rotator {
+    display: inline;
+    padding: 0 2px;
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent);
+    text-align: inherit;
+    cursor: pointer;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 100% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+}
+
+.rotator:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.rotator-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: var(--accent);
+    animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+    50% { opacity: 0; }
+}
+
+.summary-hint {
+    margin: 8px 0 0;
+    font-size: 0.72rem;
+    color: var(--muted);
 }
 
 /* ==========================================================================
@@ -795,6 +864,7 @@ h1, h2, h3, h4 {
 .timeline-form {
     display: grid;
     gap: 14px;
+    margin-bottom: 40px;
     padding: 22px;
     border: 2px solid var(--line);
     border-radius: var(--radius);
@@ -832,6 +902,30 @@ h1, h2, h3, h4 {
     resize: vertical;
 }
 
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.form-hint {
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+}
+
+.timeline-form .btn-solid:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
 .timeline-form .btn-solid {
     width: fit-content;
     border-color: transparent;
@@ -845,9 +939,40 @@ h1, h2, h3, h4 {
 }
 
 .form-message {
-    min-height: 1.4rem;
-    color: var(--accent);
+    margin: 0;
+    color: var(--muted);
     font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.form-message[data-kind="success"] {
+    color: var(--accent);
+}
+
+.form-message[data-kind="error"] {
+    color: #d9534f;
+}
+
+.timeline-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.timeline-heading h2 {
+    margin: 0;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+}
+
+.timeline-count {
+    font-size: 0.85rem;
+    color: var(--muted);
 }
 
 .timeline-list {
@@ -856,10 +981,34 @@ h1, h2, h3, h4 {
 }
 
 .timeline-post {
+    display: flex;
+    gap: 14px;
     padding: 16px 18px;
+    border: 1px solid var(--line-soft);
     border-left: 3px solid var(--accent-strong);
     border-radius: 4px;
     background: var(--bg-raised);
+}
+
+.post-avatar {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-fill);
+    color: var(--on-accent-fill);
+    font-weight: 700;
+}
+
+.post-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.post-name {
+    color: var(--text-strong);
 }
 
 .timeline-meta {
@@ -952,7 +1101,8 @@ h1, h2, h3, h4 {
     }
 
     .project-grid,
-    .life-grid {
+    .life-grid,
+    .form-grid {
         grid-template-columns: 1fr;
     }
 

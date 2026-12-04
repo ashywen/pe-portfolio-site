@@ -40,16 +40,16 @@
         <div class="nav-content">
             <a class="brand" href="{{ url_for('home') }}">{{ profile.full_name }}</a>
             <nav class="top-nav" aria-label="Main">
-                <a class="nav-link" href="{{ url_for('home') }}#about">[About]</a>
-                <a class="nav-link" href="{{ url_for('home') }}#experience">[Experience]</a>
-                <a class="nav-link" href="{{ url_for('home') }}#projects">[Projects]</a>
+                <a class="nav-link" href="{{ url_for('home') }}#about">About</a>
+                <a class="nav-link" href="{{ url_for('home') }}#experience">Experience</a>
+                <a class="nav-link" href="{{ url_for('home') }}#projects">Projects</a>
                 {% for page in pages if page.endpoint != 'home' %}
-                    <a class="nav-link {% if request.endpoint == page.endpoint %}is-active{% endif %}" href="{{ url_for(page.endpoint) }}">[{{ page.name }}]</a>
+                    <a class="nav-link {% if request.endpoint == page.endpoint %}is-active{% endif %}" href="{{ url_for(page.endpoint) }}">{{ page.name }}</a>
                 {% endfor %}
                 {% if profile.resume %}
-                    <a class="nav-link" href="{{ url_for('static', filename=profile.resume) }}" target="_blank" rel="noopener">[Resume]</a>
+                    <a class="nav-link" href="{{ url_for('static', filename=profile.resume) }}" target="_blank" rel="noopener">Resume</a>
                 {% endif %}
-                <a class="nav-link" href="#contact">[Contact]</a>
+                <a class="nav-link" href="#contact">Contact</a>
             </nav>
             <div class="theme-controls">
                 <button type="button" class="theme-btn" id="palette-toggle" aria-label="Switch colour palette" title="Switch colour palette">

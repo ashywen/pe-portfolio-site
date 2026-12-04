@@ -5,110 +5,143 @@
 <section class="section section--page">
     {{ string_art('art-left') }}
     <div class="section-inner section-inner--narrow">
-    <p class="section-label"><span>[Guestbook]</span></p>
-    <h1 class="section-title">Timeline</h1>
-    <p class="section-sub">Share a quick note and browse the latest posts.</p>
+        <p class="section-label"><span>[Guestbook]</span></p>
+        <h1 class="section-title">Timeline</h1>
+        <p class="section-sub">Leave a note, say hello, or share feedback on my work.</p>
 
-    <form id="timeline-form" class="timeline-form">
-        <div class="form-row">
-            <label for="name">Name</label>
-            <input id="name" name="name" type="text" required>
-        </div>
-        <div class="form-row">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" required>
-        </div>
-        <div class="form-row">
-            <label for="content">Message</label>
-            <textarea id="content" name="content" rows="4" required></textarea>
-        </div>
-        <button type="submit" class="btn-solid">Post to Timeline</button>
-    </form>
+        <form id="timeline-form" class="timeline-form" novalidate>
+            <div class="form-grid">
+                <div class="form-row">
+                    <label for="name">Name</label>
+                    <input id="name" name="name" type="text" maxlength="100" autocomplete="name" required>
+                </div>
+                <div class="form-row">
+                    <label for="email">Email <span class="form-hint">(never shown publicly)</span></label>
+                    <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <label for="content">Message</label>
+                <textarea id="content" name="content" rows="4" maxlength="2000" required></textarea>
+            </div>
+            <div class="form-footer">
+                <button type="submit" class="btn-solid" id="timeline-submit">Post to Timeline</button>
+                <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+            </div>
+        </form>
 
-    <p id="form-message" class="form-message" aria-live="polite"></p>
-    <div id="timeline-posts" class="timeline-list"></div>
+        <div class="timeline-heading">
+            <h2>Recent Posts</h2>
+            <span id="post-count" class="timeline-count"></span>
+        </div>
+        <div id="timeline-posts" class="timeline-list">
+            <div class="timeline-empty">Loading posts...</div>
+        </div>
     </div>
 </section>
 
 <script>
-    const form = document.getElementById('timeline-form');
-    const message = document.getElementById('form-message');
-    const postsContainer = document.getElementById('timeline-posts');
+    (function () {
+        const form = document.getElementById('timeline-form');
+        const submit = document.getElementById('timeline-submit');
+        const message = document.getElementById('form-message');
+        const postsContainer = document.getElementById('timeline-posts');
+        const postCount = document.getElementById('post-count');
+        const GENERIC_ERROR = 'Unable to reach the timeline right now. Please try again later.';
 
-    function escapeHtml(value) {
-        return String(value ?? '').replace(/[&<>"']/g, (c) => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
-    }
-
-    function formatDate(value) {
-        if (!value) return '';
-        const date = new Date(value);
-        return date.toLocaleString([], {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit'
-        });
-    }
-
-    function renderPosts(posts) {
-        const sortedPosts = [...posts].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-        if (!sortedPosts.length) {
-            postsContainer.innerHTML = '<div class="timeline-empty">No posts yet. Be the first to share something.</div>';
-            return;
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
         }
 
-        postsContainer.innerHTML = sortedPosts.map((post) => `
-            <article class="timeline-post">
-                <div class="timeline-meta">
-                    <strong>${escapeHtml(post.name)}</strong>
-                    <span class="timeline-date">${formatDate(post.created_at)}</span>
-                </div>
-                <p class="timeline-content">${escapeHtml(post.content)}</p>
-            </article>
-        `).join('');
-    }
-
-    function loadPosts() {
-        fetch('/api/timeline_post')
-            .then((response) => response.json())
-            .then((data) => {
-                renderPosts(data.timeline_posts || []);
-            })
-            .catch(() => {
-                postsContainer.innerHTML = '<div class="timeline-empty">Unable to load posts right now.</div>';
+        function formatDate(value) {
+            const date = new Date(value);
+            if (!value || isNaN(date)) return '';
+            return date.toLocaleString([], {
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: 'numeric', minute: '2-digit'
             });
-    }
+        }
 
-    form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        message.textContent = 'Posting...';
-
-        const formData = new FormData(form);
-
-        fetch('/api/timeline_post', {
-            method: 'POST',
-            body: formData
-        })
-            .then(async (response) => {
-                if (!response.ok) {
-                    // The API returns plain-text errors like "Invalid email".
-                    const text = await response.text();
-                    throw new Error(text || 'Unable to post right now.');
+        // Turn any error response (JSON, short text, or an HTML error page) into one readable line.
+        async function readError(response) {
+            const type = response.headers.get('content-type') || '';
+            try {
+                if (type.includes('application/json')) {
+                    const data = await response.json();
+                    if (data && data.error) return data.error;
+                } else {
+                    const text = (await response.text()).trim();
+                    if (text && text.length < 200 && !text.startsWith('<')) return text;
                 }
+            } catch (e) {}
+            return GENERIC_ERROR;
+        }
 
+        function setMessage(text, kind) {
+            message.textContent = text;
+            message.dataset.kind = kind || '';
+        }
+
+        function renderPosts(posts) {
+            const sorted = [...posts].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            postCount.textContent = sorted.length ? `${sorted.length} ${sorted.length === 1 ? 'post' : 'posts'}` : '';
+
+            if (!sorted.length) {
+                postsContainer.innerHTML = '<div class="timeline-empty">No posts yet. Be the first to share something.</div>';
+                return;
+            }
+
+            postsContainer.innerHTML = sorted.map((post) => {
+                const name = String(post.name || 'Anonymous');
+                return `
+                <article class="timeline-post">
+                    <div class="post-avatar" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</div>
+                    <div class="post-body">
+                        <header class="timeline-meta">
+                            <strong class="post-name">${escapeHtml(name)}</strong>
+                            <time class="timeline-date" datetime="${escapeHtml(post.created_at)}">${formatDate(post.created_at)}</time>
+                        </header>
+                        <p class="timeline-content">${escapeHtml(post.content)}</p>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        async function loadPosts() {
+            try {
+                const response = await fetch('/api/timeline_post', { cache: 'no-store' });
+                if (!response.ok) throw new Error(await readError(response));
+                const data = await response.json();
+                renderPosts(data.timeline_posts || []);
+            } catch (error) {
+                postCount.textContent = '';
+                postsContainer.innerHTML = `<div class="timeline-empty">${escapeHtml(error.message || GENERIC_ERROR)}</div>`;
+            }
+        }
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!form.reportValidity()) return;
+
+            submit.disabled = true;
+            setMessage('Posting...');
+
+            try {
+                const response = await fetch('/api/timeline_post', { method: 'POST', body: new FormData(form) });
+                if (!response.ok) throw new Error(await readError(response));
                 form.reset();
-                message.textContent = 'Post published!';
+                setMessage('Thanks! Your post is live.', 'success');
                 loadPosts();
-            })
-            .catch((error) => {
-                message.textContent = error.message || 'Unable to post right now.';
-            });
-    });
+            } catch (error) {
+                setMessage(error.message || GENERIC_ERROR, 'error');
+            } finally {
+                submit.disabled = false;
+            }
+        });
 
-    loadPosts();
+        loadPosts();
+    })();
 </script>
 {% endblock %}

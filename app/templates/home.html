@@ -30,6 +30,22 @@
         {% for me in about_me %}
             <p class="hero-intro">{{ me.about }}</p>
         {% endfor %}
+
+        {% if profile.interests %}
+        <div class="summary-card">
+            <p class="summary-label">[Summary]</p>
+            <p class="summary-line">
+                I'm passionate about
+                <button type="button" class="rotator" id="interest-rotator"
+                        data-phrases='{{ profile.interests | tojson | forceescape }}'
+                        title="Click for another">
+                    <span class="rotator-text">{{ profile.interests[0] }}</span><span class="rotator-caret" aria-hidden="true"></span>
+                </button>
+            </p>
+            <p class="summary-hint" aria-hidden="true">Click the highlighted phrase to see more</p>
+        </div>
+        {% endif %}
+
         <a class="btn-outline" href="#projects">[View Portfolio]</a>
     </div>
 </section>
@@ -137,4 +153,61 @@
         </div>
     </div>
 </section>
+<script>
+    (function () {
+        const button = document.getElementById('interest-rotator');
+        if (!button) return;
+        const textEl = button.querySelector('.rotator-text');
+        let phrases;
+        try { phrases = JSON.parse(button.dataset.phrases); } catch (e) { return; }
+        if (!phrases || phrases.length < 2) return;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let index = 0;
+        let timer = null;
+        let busy = false;
+
+        function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+
+        async function typeTo(next) {
+            if (busy) return;
+            busy = true;
+            if (reduceMotion) {
+                textEl.textContent = next;
+            } else {
+                let current = textEl.textContent;
+                while (current.length) {
+                    current = current.slice(0, -1);
+                    textEl.textContent = current;
+                    await wait(18);
+                }
+                for (let i = 1; i <= next.length; i++) {
+                    textEl.textContent = next.slice(0, i);
+                    await wait(38);
+                }
+            }
+            busy = false;
+        }
+
+        function advance() {
+            index = (index + 1) % phrases.length;
+            typeTo(phrases[index]);
+        }
+
+        function schedule() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                if (!button.matches(':hover') && !button.matches(':focus-visible')) advance();
+            }, 4200);
+        }
+
+        button.addEventListener('click', function () {
+            if (busy) return;
+            advance();
+            schedule();
+        });
+
+        schedule();
+    })();
+</script>
 {% endblock %}
